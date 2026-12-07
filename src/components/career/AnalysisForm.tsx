@@ -1,33 +1,41 @@
-import { useState, type FormEvent } from "react";
-import { Briefcase, FileText, Loader2, Sparkles } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { AlertCircle, Briefcase, FileText, Loader2, Sparkles } from "lucide-react";
 import { TextAreaField } from "./TextAreaField";
 import { AnalysisResult } from "./AnalysisResult";
-import { validateText } from "@/services/analysisService";
-
-type Status = "idle" | "loading" | "ready";
+import { SaveAnalysisError, saveAnalysis, validateText } from "@/services/analysisService";
+import type { SavedAnalysis } from "@/types/analysis";
 
 export function AnalysisForm() {
   const [resume, setResume] = useState("");
   const [vacancy, setVacancy] = useState("");
   const [errors, setErrors] = useState<{ resume: string | null; vacancy: string | null }>({ resume: null, vacancy: null });
-  const [status, setStatus] = useState<Status>("idle");
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState<SavedAnalysis | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const inFlight = useRef(false);
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (inFlight.current) return;
     const next = {
       resume: validateText(resume, "Добавьте текст резюме"),
       vacancy: validateText(vacancy, "Добавьте описание вакансии"),
     };
     setErrors(next);
-    if (next.resume || next.vacancy) {
-      setStatus("idle");
-      return;
+    if (next.resume || next.vacancy) return;
+    inFlight.current = true;
+    setLoading(true);
+    setSubmitError(null);
+    try {
+      setSaved(await saveAnalysis(resume.trim(), vacancy.trim()));
+    } catch (err) {
+      setSaved(null);
+      setSubmitError(err instanceof SaveAnalysisError ? err.message : "Что-то пошло не так. Попробуйте ещё раз");
+    } finally {
+      inFlight.current = false;
+      setLoading(false);
     }
-    setStatus("loading");
-    window.setTimeout(() => setStatus("ready"), 1500);
   };
-
-  const loading = status === "loading";
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
@@ -43,10 +51,16 @@ export function AnalysisForm() {
         <button type="submit" disabled={loading}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 py-3.5 text-base font-semibold text-primary-foreground shadow-elegant transition hover:bg-primary/90 disabled:cursor-wait disabled:opacity-80 sm:w-auto">
           {loading ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
-          {loading ? "Анализируем..." : "Проанализировать соответствие"}
+          {loading ? "Сохраняем запрос..." : "Проанализировать соответствие"}
         </button>
       </div>
-      {status === "ready" && <AnalysisResult />}
+      {submitError && (
+        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 p-5 text-sm text-destructive">
+          <AlertCircle className="mt-0.5 size-5 shrink-0" />
+          <p>{submitError}</p>
+        </div>
+      )}
+      {saved && <AnalysisResult saved={saved} />}
     </form>
   );
 }

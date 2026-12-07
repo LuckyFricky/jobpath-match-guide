@@ -10,3 +10,8 @@ export interface AnalysisRequest {
   resume: string;
   vacancy: string;
 }
+
+export interface SavedAnalysis {
+  analysis_id: string;
+  status: string;
+}
