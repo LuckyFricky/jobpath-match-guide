@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Public demo endpoints live in src/routes/api/public/ as TanStack server routes, not Supabase Edge Functions: the platform blocks new edge functions on this stack.
+- Inserts into public.analyses go through the server-side admin client only; RLS denies anon/authenticated, so no public policies are added.
+- Request validation for analyses lives in src/lib/analysis-request.ts (pure, tested in src/test/).
