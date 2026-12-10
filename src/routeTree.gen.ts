@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicAnalysesDemoRouteImport } from './routes/api/public/analyses-demo'
+import { Route as ApiPublicAnalysesDemoAnalyzeRouteImport } from './routes/api/public/analyses-demo-analyze'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,46 @@ const ApiPublicAnalysesDemoRoute = ApiPublicAnalysesDemoRouteImport.update({
   path: '/api/public/analyses-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAnalysesDemoAnalyzeRoute =
+  ApiPublicAnalysesDemoAnalyzeRouteImport.update({
+    id: '/api/public/analyses-demo-analyze',
+    path: '/api/public/analyses-demo-analyze',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/public/analyses-demo': typeof ApiPublicAnalysesDemoRoute
+  '/api/public/analyses-demo-analyze': typeof ApiPublicAnalysesDemoAnalyzeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/public/analyses-demo': typeof ApiPublicAnalysesDemoRoute
+  '/api/public/analyses-demo-analyze': typeof ApiPublicAnalysesDemoAnalyzeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/public/analyses-demo': typeof ApiPublicAnalysesDemoRoute
+  '/api/public/analyses-demo-analyze': typeof ApiPublicAnalysesDemoAnalyzeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/analyses-demo'
+  fullPaths:
+    '/' | '/api/public/analyses-demo' | '/api/public/analyses-demo-analyze'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/analyses-demo'
-  id: '__root__' | '/' | '/api/public/analyses-demo'
+  to: '/' | '/api/public/analyses-demo' | '/api/public/analyses-demo-analyze'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/analyses-demo'
+    | '/api/public/analyses-demo-analyze'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiPublicAnalysesDemoRoute: typeof ApiPublicAnalysesDemoRoute
+  ApiPublicAnalysesDemoAnalyzeRoute: typeof ApiPublicAnalysesDemoAnalyzeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +81,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAnalysesDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/analyses-demo-analyze': {
+      id: '/api/public/analyses-demo-analyze'
+      path: '/api/public/analyses-demo-analyze'
+      fullPath: '/api/public/analyses-demo-analyze'
+      preLoaderRoute: typeof ApiPublicAnalysesDemoAnalyzeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicAnalysesDemoRoute: ApiPublicAnalysesDemoRoute,
+  ApiPublicAnalysesDemoAnalyzeRoute: ApiPublicAnalysesDemoAnalyzeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
