@@ -1,5 +1,6 @@
 export interface AnalysisResultData {
   match_score: number;
+  summary: string;
   matching_skills: string[];
   unconfirmed_requirements: string[];
   strengths: string[];

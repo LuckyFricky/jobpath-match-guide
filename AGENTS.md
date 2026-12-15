@@ -34,3 +34,4 @@ use the editor.
 - Inserts into public.analyses go through the server-side admin client only; RLS denies anon/authenticated, so no public policies are added.
 - Request validation for analyses lives in src/lib/analysis-request.ts (pure, tested in src/test/).
 - Gemini requests use a server-only helper with the project provider secret; score calculation stays pure and tested so credentials never enter the browser and weights are independently verifiable.
+- The form saves first, then analyzes the returned ID through the existing service; one browser session ID is reused across both requests, including when storage is unavailable.

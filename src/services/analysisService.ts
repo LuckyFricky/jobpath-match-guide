@@ -3,6 +3,7 @@ import type { AnalysisResultData, SavedAnalysis } from "@/types/analysis";
 export const MIN_TEXT_LENGTH = 100;
 const DEMO_SESSION_KEY = "careerai_demo_session_id";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let sessionId: string | null = null;
 
 export class SaveAnalysisError extends Error {
   constructor(message: string, readonly kind: "validation" | "server" | "network" | "unexpected") {
@@ -13,15 +14,16 @@ export class SaveAnalysisError extends Error {
 /** UUID демосессии из localStorage; создаётся один раз. Вызывать только в браузере. */
 export function getDemoSessionId(): string {
   if (typeof window === "undefined") throw new Error("getDemoSessionId доступен только в браузере");
+  if (sessionId) return sessionId;
   try {
     const stored = window.localStorage.getItem(DEMO_SESSION_KEY);
-    if (stored && UUID_RE.test(stored)) return stored;
-    const id = crypto.randomUUID();
-    window.localStorage.setItem(DEMO_SESSION_KEY, id);
-    return id;
+    sessionId = stored && UUID_RE.test(stored) ? stored : crypto.randomUUID();
+    window.localStorage.setItem(DEMO_SESSION_KEY, sessionId);
+    return sessionId;
   } catch {
     // localStorage недоступен (приватный режим) — UUID только на эту загрузку страницы
-    return crypto.randomUUID();
+    sessionId ??= crypto.randomUUID();
+    return sessionId;
   }
 }
 
@@ -59,9 +61,26 @@ export async function saveAnalysis(resume_text: string, vacancy_text: string): P
   return { analysis_id: obj["analysis_id"], status: obj["status"] };
 }
 
-/** Будущий запрос к AI-анализу. Интеграция будет добавлена на следующем этапе. */
-export async function analyzeMatch(_analysisId: string): Promise<AnalysisResultData> {
-  throw new Error("AI-анализ ещё не подключён");
+/** Анализ ранее сохранённого запроса через существующий серверный endpoint. */
+export async function analyzeMatch(analysisId: string): Promise<AnalysisResultData> {
+  let response: Response;
+  try {
+    response = await fetch("/api/public/analyses-demo-analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ analysis_id: analysisId, demo_session_id: getDemoSessionId() }),
+    });
+  } catch {
+    throw new SaveAnalysisError("Не удалось связаться с сервером. Проверьте подключение к интернету", "network");
+  }
+  if (!response.ok) {
+    throw new SaveAnalysisError("Не удалось выполнить анализ. Попробуйте позже", "server");
+  }
+  const body = await response.json() as { success?: boolean; result?: AnalysisResultData };
+  if (body.success !== true || !body.result) {
+    throw new SaveAnalysisError("Не удалось получить результат анализа. Попробуйте ещё раз", "unexpected");
+  }
+  return body.result;
 }
 
 /** Возвращает текст ошибки или null, если поле заполнено корректно. */
