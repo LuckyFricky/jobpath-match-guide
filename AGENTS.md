@@ -35,3 +35,4 @@ use the editor.
 - Request validation for analyses lives in src/lib/analysis-request.ts (pure, tested in src/test/).
 - Gemini requests use a server-only helper with the project provider secret; score calculation stays pure and tested so credentials never enter the browser and weights are independently verifiable.
 - The form saves first, then analyzes the returned ID through the existing service; one browser session ID is reused across both requests, including when storage is unavailable.
+- Google Sheets synchronization runs after an analysis is completed, uses server-only webhook secrets and never changes the completed status on failure; retries load the existing scores from Supabase using both demo identifiers.

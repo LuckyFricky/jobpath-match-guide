@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/public/analyses-demo-analyze")({
           }
           const { data: row, error } = await supabaseAdmin
             .from("analyses")
-            .select("id, resume_text, vacancy_text")
+            .select("id, created_at, resume_text, vacancy_text")
             .eq("id", id)
             .eq("demo_session_id", session)
             .maybeSingle();
@@ -45,7 +45,15 @@ export const Route = createFileRoute("/api/public/analyses-demo-analyze")({
             .update({ status: "completed", match_score, result, completed_at: new Date().toISOString() })
             .eq("id", row.id);
           if (upErr) throw upErr;
-          return json(200, { success: true, analysis_id: row.id, status: "completed", result });
+
+          const { syncAnalysisToGoogleSheets } = await import("@/lib/google-sheets-sync.server");
+          const sheets_sync = await syncAnalysisToGoogleSheets({
+            analysis_id: row.id,
+            created_at: row.created_at,
+            match_score,
+            result,
+          });
+          return json(200, { success: true, analysis_id: row.id, status: "completed", result, sheets_sync });
         } catch (e) {
           console.error("analyses-demo-analyze failed:", e);
           if (analysisId) {

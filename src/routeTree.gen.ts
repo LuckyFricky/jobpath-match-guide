@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiPublicAnalysesDemoRouteImport } from './routes/api/public/analyses-demo'
 import { Route as ApiPublicAnalysesDemoAnalyzeRouteImport } from './routes/api/public/analyses-demo-analyze'
+import { Route as ApiPublicAnalysesDemoSyncSheetsRouteImport } from './routes/api/public/analyses-demo-sync-sheets'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,40 +30,58 @@ const ApiPublicAnalysesDemoAnalyzeRoute =
     path: '/api/public/analyses-demo-analyze',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicAnalysesDemoSyncSheetsRoute =
+  ApiPublicAnalysesDemoSyncSheetsRouteImport.update({
+    id: '/api/public/analyses-demo-sync-sheets',
+    path: '/api/public/analyses-demo-sync-sheets',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/public/analyses-demo': typeof ApiPublicAnalysesDemoRoute
   '/api/public/analyses-demo-analyze': typeof ApiPublicAnalysesDemoAnalyzeRoute
+  '/api/public/analyses-demo-sync-sheets': typeof ApiPublicAnalysesDemoSyncSheetsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/public/analyses-demo': typeof ApiPublicAnalysesDemoRoute
   '/api/public/analyses-demo-analyze': typeof ApiPublicAnalysesDemoAnalyzeRoute
+  '/api/public/analyses-demo-sync-sheets': typeof ApiPublicAnalysesDemoSyncSheetsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/public/analyses-demo': typeof ApiPublicAnalysesDemoRoute
   '/api/public/analyses-demo-analyze': typeof ApiPublicAnalysesDemoAnalyzeRoute
+  '/api/public/analyses-demo-sync-sheets': typeof ApiPublicAnalysesDemoSyncSheetsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/api/public/analyses-demo' | '/api/public/analyses-demo-analyze'
+    | '/'
+    | '/api/public/analyses-demo'
+    | '/api/public/analyses-demo-analyze'
+    | '/api/public/analyses-demo-sync-sheets'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/analyses-demo' | '/api/public/analyses-demo-analyze'
+  to:
+    | '/'
+    | '/api/public/analyses-demo'
+    | '/api/public/analyses-demo-analyze'
+    | '/api/public/analyses-demo-sync-sheets'
   id:
     | '__root__'
     | '/'
     | '/api/public/analyses-demo'
     | '/api/public/analyses-demo-analyze'
+    | '/api/public/analyses-demo-sync-sheets'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiPublicAnalysesDemoRoute: typeof ApiPublicAnalysesDemoRoute
   ApiPublicAnalysesDemoAnalyzeRoute: typeof ApiPublicAnalysesDemoAnalyzeRoute
+  ApiPublicAnalysesDemoSyncSheetsRoute: typeof ApiPublicAnalysesDemoSyncSheetsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -88,6 +107,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAnalysesDemoAnalyzeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/analyses-demo-sync-sheets': {
+      id: '/api/public/analyses-demo-sync-sheets'
+      path: '/api/public/analyses-demo-sync-sheets'
+      fullPath: '/api/public/analyses-demo-sync-sheets'
+      preLoaderRoute: typeof ApiPublicAnalysesDemoSyncSheetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -95,6 +121,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicAnalysesDemoRoute: ApiPublicAnalysesDemoRoute,
   ApiPublicAnalysesDemoAnalyzeRoute: ApiPublicAnalysesDemoAnalyzeRoute,
+  ApiPublicAnalysesDemoSyncSheetsRoute: ApiPublicAnalysesDemoSyncSheetsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
