@@ -33,7 +33,9 @@ export const Route = createFileRoute("/api/public/analyses-demo-analyze")({
           if (!row) return json(404, { success: false, error: "Запись не найдена" });
           analysisId = row.id;
 
-          await supabaseAdmin.from("analyses").update({ status: "processing" }).eq("id", row.id);
+          const { error: processingError } = await supabaseAdmin.from("analyses")
+            .update({ status: "processing" }).eq("id", row.id);
+          if (processingError) throw processingError;
           const ai = await analyzeWithGemini(row.resume_text, row.vacancy_text);
           const match_score = computeMatchScore(ai);
           const result = { ...ai, match_score };
