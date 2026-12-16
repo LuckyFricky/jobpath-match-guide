@@ -27,14 +27,16 @@ let pdfJsPromise: Promise<PdfJsModule> | null = null;
 
 async function loadPdfJs(): Promise<PdfJsModule> {
   if (!pdfJsPromise) {
-    pdfJsPromise = import(/* @vite-ignore */ PDFJS_MODULE_URL).then((module) => {
-      const pdfJs = module as PdfJsModule;
-      pdfJs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
-      return pdfJs;
-    }).catch((error) => {
-      pdfJsPromise = null;
-      throw error;
-    });
+    pdfJsPromise = import(/* @vite-ignore */ PDFJS_MODULE_URL)
+      .then((module) => {
+        const pdfJs = module as PdfJsModule;
+        pdfJs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+        return pdfJs;
+      })
+      .catch((error) => {
+        pdfJsPromise = null;
+        throw error;
+      });
   }
   return pdfJsPromise;
 }
@@ -60,13 +62,13 @@ export async function extractTextFromPdf(file: File): Promise<string> {
       .map((item) => typeof item.str === "string" ? item.str : "")
       .filter(Boolean)
       .join(" ")
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim();
 
     if (pageText) pages.push(pageText);
   }
 
-  const text = pages.join("\\n\\n").trim();
+  const text = pages.join("\n\n").trim();
   if (!text) {
     throw new Error("В PDF не найден текст. Возможно, это скан или изображение: такие файлы без OCR пока не поддерживаются.");
   }
