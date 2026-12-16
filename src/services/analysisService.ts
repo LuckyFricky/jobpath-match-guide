@@ -1,4 +1,5 @@
 import type { AnalysisResultData, SavedAnalysis } from "@/types/analysis";
+import { comparisonListSchema, type VacancyComparisonItem } from "@/lib/vacancy-comparison";
 
 export const MIN_TEXT_LENGTH = 100;
 const DEMO_SESSION_KEY = "careerai_demo_session_id";
@@ -62,13 +63,13 @@ export async function saveAnalysis(resume_text: string, vacancy_text: string): P
 }
 
 /** Анализ ранее сохранённого запроса через существующий серверный endpoint. */
-export async function analyzeMatch(analysisId: string): Promise<AnalysisResultData> {
+export async function analyzeMatch(analysisId: string, vacancyTitle = ""): Promise<AnalysisResultData> {
   let response: Response;
   try {
     response = await fetch("/api/public/analyses-demo-analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ analysis_id: analysisId, demo_session_id: getDemoSessionId() }),
+      body: JSON.stringify({ analysis_id: analysisId, demo_session_id: getDemoSessionId(), vacancy_title: vacancyTitle }),
     });
   } catch {
     throw new SaveAnalysisError("Не удалось связаться с сервером. Проверьте подключение к интернету", "network");
@@ -76,10 +77,39 @@ export async function analyzeMatch(analysisId: string): Promise<AnalysisResultDa
   if (!response.ok) {
     throw new SaveAnalysisError("Не удалось выполнить анализ. Попробуйте позже", "server");
   }
-  const body = await response.json() as { success?: boolean; result?: AnalysisResultData };
+  const body = await response.json() as { success?: boolean; result?: AnalysisResultData; sheets_sync?: AnalysisResultData["sheets_sync"] };
   if (body.success !== true || !body.result) {
     throw new SaveAnalysisError("Не удалось получить результат анализа. Попробуйте ещё раз", "unexpected");
   }
+  return { ...body.result, ...(body.sheets_sync ? { sheets_sync: body.sheets_sync } : {}) };
+}
+
+async function readSavedData(path: string, extra: Record<string, string> = {}): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ demo_session_id: getDemoSessionId(), ...extra }),
+    });
+  } catch {
+    throw new Error("Не удалось связаться с сервером. Проверьте подключение к интернету");
+  }
+  const body = await response.json().catch(() => null) as Record<string, unknown> | null;
+  if (!response.ok || body?.["success"] !== true) {
+    throw new Error(typeof body?.["error"] === "string" ? body["error"] : "Не удалось получить данные. Попробуйте ещё раз");
+  }
+  return body;
+}
+
+export async function listAnalyses(): Promise<VacancyComparisonItem[]> {
+  const parsed = comparisonListSchema.safeParse(await readSavedData("/api/public/analyses-demo-compare"));
+  if (!parsed.success) throw new Error("Google Sheets вернул некорректный список анализов");
+  return parsed.data.items;
+}
+
+export async function openAnalysis(analysisId: string): Promise<AnalysisResultData> {
+  const body = await readSavedData("/api/public/analyses-demo-result", { analysis_id: analysisId }) as { result?: AnalysisResultData };
+  if (!body.result) throw new Error("Не удалось получить результат анализа");
   return body.result;
 }
 

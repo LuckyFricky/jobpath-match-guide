@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { computeMatchScore } from "@/lib/match-score";
+import { vacancyTitleSchema } from "@/lib/vacancy-comparison";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,6 +24,10 @@ export const Route = createFileRoute("/api/public/analyses-demo-analyze")({
           if (typeof id !== "string" || typeof session !== "string") {
             return json(400, { success: false, error: "Нужны analysis_id и demo_session_id" });
           }
+          const title = vacancyTitleSchema.safeParse(body["vacancy_title"]);
+          if (!title.success) {
+            return json(400, { success: false, error: "Название вакансии должно быть строкой до 200 символов" });
+          }
           const { data: row, error } = await supabaseAdmin
             .from("analyses")
             .select("id, created_at, resume_text, vacancy_text")
@@ -38,7 +43,7 @@ export const Route = createFileRoute("/api/public/analyses-demo-analyze")({
           if (processingError) throw processingError;
           const ai = await analyzeWithGemini(row.resume_text, row.vacancy_text);
           const match_score = computeMatchScore(ai);
-          const result = { ...ai, match_score };
+          const result = { ...ai, match_score, vacancy_title: title.data };
 
           const { error: upErr } = await supabaseAdmin
             .from("analyses")
@@ -49,6 +54,7 @@ export const Route = createFileRoute("/api/public/analyses-demo-analyze")({
           const { syncAnalysisToGoogleSheets } = await import("@/lib/google-sheets-sync.server");
           const sheets_sync = await syncAnalysisToGoogleSheets({
             analysis_id: row.id,
+            demo_session_id: session,
             created_at: row.created_at,
             match_score,
             result,

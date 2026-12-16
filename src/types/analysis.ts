@@ -1,5 +1,7 @@
 export interface AnalysisResultData {
   match_score: number;
+  vacancy_title?: string;
+  sheets_sync?: { success: true } | { success: false; error: string };
   summary: string;
   matching_skills: string[];
   unconfirmed_requirements: string[];

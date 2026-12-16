@@ -21,6 +21,8 @@ export function AnalysisResult({ saved, result }: { saved: SavedAnalysis; result
         <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-primary" />
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-semibold text-foreground">Результат анализа</h3>
+          {result.vacancy_title && <p className="mt-1 break-words font-medium">{result.vacancy_title}</p>}
+          {result.sheets_sync && !result.sheets_sync.success && <p role="alert" className="mt-3 text-sm text-destructive">{result.sheets_sync.error}. Анализ сохранён, но пока не появился в сравнении.</p>}
           <p className="mt-3 text-4xl font-bold text-primary">{result.match_score}<span className="ml-2 text-sm font-normal text-muted-foreground">из 100 · соответствие вакансии</span></p>
           <p className="mt-4 whitespace-pre-wrap break-words text-sm text-foreground">{result.summary}</p>
           <div className="mt-6 grid gap-6 sm:grid-cols-2">

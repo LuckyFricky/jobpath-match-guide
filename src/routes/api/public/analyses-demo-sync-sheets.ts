@@ -48,6 +48,7 @@ export const Route = createFileRoute("/api/public/analyses-demo-sync-sheets")({
         const { syncAnalysisToGoogleSheets } = await import("@/lib/google-sheets-sync.server");
         const sheetsSync = await syncAnalysisToGoogleSheets({
           analysis_id: row.id,
+          demo_session_id: parsed.data.demo_session_id,
           created_at: row.created_at,
           match_score: row.match_score,
           result: row.result,

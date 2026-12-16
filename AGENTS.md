@@ -36,3 +36,4 @@ use the editor.
 - Gemini requests use a server-only helper with the project provider secret; score calculation stays pure and tested so credentials never enter the browser and weights are independently verifiable.
 - The form saves first, then analyzes the returned ID through the existing service; one browser session ID is reused across both requests, including when storage is unavailable.
 - Google Sheets synchronization runs after an analysis is completed, uses server-only webhook secrets and never changes the completed status on failure; retries load the existing scores from Supabase using both demo identifiers.
+- Vacancy titles live in the existing result JSON, so comparison needs no schema changes. Sheets is the sole comparison registry (sync/list actions, strict success checks); saved report reads verify both demo identifiers and never rerun Gemini.

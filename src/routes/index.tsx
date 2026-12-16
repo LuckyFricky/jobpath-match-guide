@@ -3,6 +3,7 @@ import { Lightbulb, ListChecks, Target } from "lucide-react";
 import { Header } from "@/components/career/Header";
 import { AnalysisForm } from "@/components/career/AnalysisForm";
 import { FeatureCard } from "@/components/career/FeatureCard";
+import { VacancyComparison } from "@/components/career/VacancyComparison";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,6 +31,7 @@ function Index() {
           </p>
         </section>
         <AnalysisForm />
+        <VacancyComparison />
         <section className="mt-16 grid gap-6 md:grid-cols-3">
           <FeatureCard icon={Target} title="Оценка соответствия" description="Понимание того, насколько ваш опыт подходит требованиям вакансии." />
           <FeatureCard icon={ListChecks} title="Анализ навыков" description="Выявление совпадающих навыков и требований, которые пока не подтверждены резюме." />
