@@ -93,6 +93,30 @@ export function AnalysisForm() {
     }
   };
 
+  const resumeUploadAction = (
+    <>
+      <input
+        ref={resumeFileInput}
+        type="file"
+        accept=".pdf,application/pdf"
+        onChange={onPdfSelected}
+        disabled={loading || pdfLoading}
+        className="sr-only"
+        aria-label="Выбрать PDF-файл резюме"
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={loading || pdfLoading}
+        onClick={() => resumeFileInput.current?.click()}
+      >
+        {pdfLoading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
+        {pdfLoading ? "Извлекаем..." : "Загрузить PDF"}
+      </Button>
+    </>
+  );
+
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       <div className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
@@ -106,29 +130,9 @@ export function AnalysisForm() {
         <div className="space-y-3">
           <TextAreaField id="resume" title="Ваше резюме" description="Добавьте информацию о своём опыте, навыках и образовании"
             placeholder="Вставьте текст резюме целиком..." value={resume} icon={FileText} disabled={loading || pdfLoading}
+            headerAction={resumeUploadAction}
             onChange={(v) => { setResume(v); setPdfFileName(null); if (errors.resume) setErrors((p) => ({ ...p, resume: null })); }} error={errors.resume} />
-          <div className="flex flex-wrap items-center gap-3">
-            <input
-              ref={resumeFileInput}
-              type="file"
-              accept=".pdf,application/pdf"
-              onChange={onPdfSelected}
-              disabled={loading || pdfLoading}
-              className="sr-only"
-              aria-label="Выбрать PDF-файл резюме"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={loading || pdfLoading}
-              onClick={() => resumeFileInput.current?.click()}
-            >
-              {pdfLoading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
-              {pdfLoading ? "Извлекаем текст..." : "Загрузить PDF"}
-            </Button>
-            {pdfFileName && <span className="text-xs text-muted-foreground">Загружен: {pdfFileName}</span>}
-          </div>
+          {pdfFileName && <p className="text-xs text-muted-foreground">Текст извлечён из файла: {pdfFileName}</p>}
           {pdfError && (
             <p role="alert" className="flex items-start gap-2 text-sm text-destructive">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
