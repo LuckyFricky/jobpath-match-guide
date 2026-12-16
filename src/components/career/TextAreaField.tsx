@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { MIN_TEXT_LENGTH } from "@/services/analysisService";
 import { cn } from "@/lib/utils";
 
@@ -12,9 +13,10 @@ interface TextAreaFieldProps {
   error: string | null;
   icon: LucideIcon;
   disabled?: boolean;
+  headerAction?: ReactNode;
 }
 
-export function TextAreaField({ id, title, description, placeholder, value, onChange, error, icon: Icon, disabled }: TextAreaFieldProps) {
+export function TextAreaField({ id, title, description, placeholder, value, onChange, error, icon: Icon, disabled, headerAction }: TextAreaFieldProps) {
   const length = value.trim().length;
   const enough = length >= MIN_TEXT_LENGTH;
   return (
@@ -23,10 +25,11 @@ export function TextAreaField({ id, title, description, placeholder, value, onCh
         <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
           <Icon className="size-5" />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <label htmlFor={id} className="text-base font-semibold text-foreground">{title}</label>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
+        {headerAction && <div className="shrink-0">{headerAction}</div>}
       </div>
       <textarea
         id={id}
