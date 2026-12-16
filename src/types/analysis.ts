@@ -3,6 +3,10 @@ export interface AnalysisResultData {
   vacancy_title?: string;
   sheets_sync?: { success: true } | { success: false; error: string };
   summary: string;
+  skills_score?: number;
+  experience_score?: number;
+  responsibilities_score?: number;
+  domain_score?: number;
   matching_skills: string[];
   unconfirmed_requirements: string[];
   strengths: string[];
